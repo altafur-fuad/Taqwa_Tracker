@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
-import '../l10n/app_strings.dart';
 import 'daily_content_screen.dart';
 import 'dua_screen.dart';
 import 'hisnul_muslim_screen.dart';
@@ -69,8 +68,7 @@ class FeatureHubScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
-                        color:
-                            isDark ? AppTheme.darkText : AppTheme.lightText,
+                        color: isDark ? AppTheme.darkText : AppTheme.lightText,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -100,18 +98,15 @@ class FeatureHubScreen extends StatelessWidget {
                   crossAxisSpacing: 14,
                   childAspectRatio: 1.0,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final feature = features[index];
-                    return _buildFeatureCard(
-                      context: context,
-                      feature: feature,
-                      isDark: isDark,
-                      isBn: isBn,
-                    );
-                  },
-                  childCount: features.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final feature = features[index];
+                  return _buildFeatureCard(
+                    context: context,
+                    feature: feature,
+                    isDark: isDark,
+                    isBn: isBn,
+                  );
+                }, childCount: features.length),
               ),
             ),
 
@@ -162,7 +157,9 @@ class FeatureHubScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isBn ? '— সূরা আর-রা\'দ ১৩:২৮' : '— Surah Ar-Ra\'d 13:28',
+                        isBn
+                            ? '— সূরা আর-রা\'দ ১৩:২৮'
+                            : '— Surah Ar-Ra\'d 13:28',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -220,11 +217,7 @@ class FeatureHubScreen extends StatelessWidget {
                 color: feature.color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(
-                feature.icon,
-                color: feature.color,
-                size: 28,
-              ),
+              child: Icon(feature.icon, color: feature.color, size: 28),
             ),
             const SizedBox(height: 12),
             Padding(
