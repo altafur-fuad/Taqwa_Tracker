@@ -23,6 +23,9 @@ dependencies:
   adhan_dart: ^1.2.0
   hijri: ^3.0.0
   timezone: ^0.9.4
+  geolocator: ^13.0.2
+  geocoding: ^3.0.0
+  google_generative_ai: ^0.4.6
 
 dev_dependencies:
   flutter_test:

@@ -236,6 +236,54 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               ),
             ),
 
+            // ── Forbidden Prayer Times (নিষিদ্ধ সময়) ──
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.block_rounded,
+                              color: Colors.red, size: 18),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          t(context, 'forbidden_times'),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? AppTheme.darkText
+                                : AppTheme.lightText,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ...service.getForbiddenTimes(_now).map(
+                      (period) => _buildForbiddenRow(
+                        name: t(context, period.nameKey),
+                        startTime:
+                            PrayerTimeService.formatTime(period.start),
+                        endTime: PrayerTimeService.formatTime(period.end),
+                        isActive: period.isActive,
+                        isDark: isDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
             const SliverToBoxAdapter(child: SizedBox(height: 20)),
           ],
         ),
@@ -488,6 +536,79 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildForbiddenRow({
+    required String name,
+    required String startTime,
+    required String endTime,
+    required bool isActive,
+    required bool isDark,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: isActive
+            ? Colors.red.withValues(alpha: isDark ? 0.2 : 0.08)
+            : (isDark ? AppTheme.darkCard : AppTheme.lightCard),
+        borderRadius: BorderRadius.circular(12),
+        border: isActive
+            ? Border.all(
+                color: Colors.red.withValues(alpha: 0.4), width: 1.5)
+            : null,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isActive ? Icons.warning_amber_rounded : Icons.block_rounded,
+            color: isActive
+                ? Colors.red
+                : (isDark
+                    ? AppTheme.darkTextSecondary
+                    : AppTheme.lightTextSecondary),
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                    color: isActive
+                        ? Colors.red
+                        : (isDark ? AppTheme.darkText : AppTheme.lightText),
+                  ),
+                ),
+                if (isActive)
+                  Text(
+                    '⚠ এখন নিষিদ্ধ সময়',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.red.withValues(alpha: 0.8),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            '$startTime - $endTime',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: isActive
+                  ? Colors.red
+                  : (isDark ? AppTheme.darkText : AppTheme.lightText),
+            ),
+          ),
         ],
       ),
     );

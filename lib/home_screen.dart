@@ -4,6 +4,7 @@ import 'screens/monthly_board_screen.dart';
 import 'screens/prayer_times_screen.dart';
 import 'screens/statistics_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/feature_hub_screen.dart';
 import 'theme/app_theme.dart';
 import 'l10n/app_strings.dart';
 import 'providers/settings_provider.dart';
@@ -23,6 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
     PrayerTimesScreen(),
     StatisticsScreen(),
     SettingsScreen(),
+    FeatureHubScreen(),
   ];
 
   @override
@@ -62,6 +64,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         2, Icons.bar_chart_rounded, t(context, 'nav_stats'), isDark),
                     _buildNavItem(
                         3, Icons.settings_rounded, t(context, 'nav_settings'), isDark),
+                    _buildNavItem(
+                        4, Icons.apps_rounded, t(context, 'nav_more'), isDark),
                   ],
                 ),
               ),

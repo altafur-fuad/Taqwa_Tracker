@@ -153,6 +153,36 @@ const Map<String, String> _en = {
   'location': 'Location',
   'select_city': 'Select City',
   'city_updated': 'Location updated',
+
+  // Navigation
+  'nav_more': 'More',
+
+  // Forbidden Times
+  'forbidden_times': 'Forbidden Times',
+  'forbidden_after_fajr': 'After Fajr → Sunrise',
+  'forbidden_zenith': 'Zenith (before Dhuhr)',
+  'forbidden_after_asr': 'After Asr → Maghrib',
+
+  // GPS Location
+  'detect_location': 'Detect Location',
+  'detecting': 'Detecting...',
+  'gps_location': 'GPS Location',
+
+  // Daily Content
+  'daily_content': 'Daily Content',
+  'todays_hadith': 'Today\'s Hadith',
+  'todays_ayat': 'Today\'s Ayat',
+
+  // Dua
+  'morning_evening_dua': 'Morning & Evening Dua',
+  'morning_dua': 'Morning (সকাল)',
+  'evening_dua': 'Evening (সন্ধ্যা)',
+
+  // Hisnul Muslim
+  'hisnul_muslim': 'Hisnul Muslim',
+
+  // AI Chat
+  'ai_chat': 'AI Assistant',
 };
 
 // ─────────────────────────────────────────────
@@ -292,4 +322,34 @@ const Map<String, String> _bn = {
   'location': 'অবস্থান',
   'select_city': 'শহর নির্বাচন',
   'city_updated': 'অবস্থান আপডেট হয়েছে',
+
+  // Navigation
+  'nav_more': 'আরও',
+
+  // Forbidden Times
+  'forbidden_times': 'নিষিদ্ধ সময়',
+  'forbidden_after_fajr': 'ফজরের পর → সূর্যোদয়',
+  'forbidden_zenith': 'দুহরের প্রাক্কালে (যোহরের আগে)',
+  'forbidden_after_asr': 'আসরের পর → মাগরিব',
+
+  // GPS Location
+  'detect_location': 'অবস্থান সনাক্ত করুন',
+  'detecting': 'সনাক্ত করা হচ্ছে...',
+  'gps_location': 'জিপিএস অবস্থান',
+
+  // Daily Content
+  'daily_content': 'দৈনিক বিষয়বস্তু',
+  'todays_hadith': 'আজকের হাদিস',
+  'todays_ayat': 'আজকের আয়াত',
+
+  // Dua
+  'morning_evening_dua': 'সকাল-সন্ধ্যার দুআ',
+  'morning_dua': 'সকালের দুআ',
+  'evening_dua': 'সন্ধ্যার দুআ',
+
+  // Hisnul Muslim
+  'hisnul_muslim': 'হিসনুল মুসলিম',
+
+  // AI Chat
+  'ai_chat': 'AI সহায়ক',
 };

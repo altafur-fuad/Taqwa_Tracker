@@ -1,6 +1,8 @@
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 
 /// Prayer time calculation service using adhan_dart.
 /// Default: Dhaka, Bangladesh | Karachi method | Hanafi madhab.
@@ -32,6 +34,62 @@ class PrayerTimeService {
     await prefs.setDouble('prayer_lat', lat);
     await prefs.setDouble('prayer_lng', lng);
     await prefs.setString('prayer_city', city);
+  }
+
+  /// Detect location via GPS and reverse geocoding.
+  /// Returns city name on success, or error message on failure.
+  Future<String> detectLocation() async {
+    try {
+      // Check if location services are enabled
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        return 'Location services are disabled';
+      }
+
+      // Check and request permission
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          return 'Location permission denied';
+        }
+      }
+      if (permission == LocationPermission.deniedForever) {
+        return 'Location permission permanently denied';
+      }
+
+      // Get current position
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+
+      // Reverse geocode to get city name
+      String city = 'Unknown';
+      try {
+        final placemarks = await placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+        if (placemarks.isNotEmpty) {
+          final place = placemarks.first;
+          city = place.locality ??
+              place.subAdministrativeArea ??
+              place.administrativeArea ??
+              'Unknown';
+        }
+      } catch (_) {
+        city = '${position.latitude.toStringAsFixed(2)}, ${position.longitude.toStringAsFixed(2)}';
+      }
+
+      // Save location
+      await setLocation(position.latitude, position.longitude, city);
+      return city;
+    } catch (e) {
+      return 'Error detecting location: $e';
+    }
   }
 
   /// Calculate prayer times for a given date.
@@ -95,6 +153,37 @@ class PrayerTimeService {
     );
   }
 
+  /// Get forbidden prayer times for a given date.
+  /// Three periods: after Fajr→Sunrise, Zenith (~10min before Dhuhr), after Asr→Maghrib.
+  List<ForbiddenPeriod> getForbiddenTimes(DateTime date) {
+    final times = getTimes(date);
+    final now = DateTime.now();
+
+    final periods = <ForbiddenPeriod>[
+      ForbiddenPeriod(
+        nameKey: 'forbidden_after_fajr',
+        start: times.fajr,
+        end: times.sunrise,
+        isActive: now.isAfter(times.fajr) && now.isBefore(times.sunrise),
+      ),
+      ForbiddenPeriod(
+        nameKey: 'forbidden_zenith',
+        start: times.dhuhr.subtract(const Duration(minutes: 10)),
+        end: times.dhuhr,
+        isActive: now.isAfter(times.dhuhr.subtract(const Duration(minutes: 10))) &&
+            now.isBefore(times.dhuhr),
+      ),
+      ForbiddenPeriod(
+        nameKey: 'forbidden_after_asr',
+        start: times.asr,
+        end: times.maghrib,
+        isActive: now.isAfter(times.asr) && now.isBefore(times.maghrib),
+      ),
+    ];
+
+    return periods;
+  }
+
   /// Format time as HH:mm AM/PM
   static String formatTime(DateTime time) {
     return DateFormat('hh:mm a').format(time);
@@ -147,3 +236,19 @@ class PrayerCities {
     {'name': 'Madinah', 'nameBn': 'মদিনা', 'lat': 24.4539, 'lng': 39.6142},
   ];
 }
+
+/// Represents a forbidden prayer time period
+class ForbiddenPeriod {
+  final String nameKey;
+  final DateTime start;
+  final DateTime end;
+  final bool isActive;
+
+  const ForbiddenPeriod({
+    required this.nameKey,
+    required this.start,
+    required this.end,
+    required this.isActive,
+  });
+}
+
