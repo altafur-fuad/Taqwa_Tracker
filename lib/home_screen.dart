@@ -5,6 +5,7 @@ import 'screens/prayer_times_screen.dart';
 import 'screens/statistics_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/feature_hub_screen.dart';
+import 'widgets/apk_download_banner.dart';
 import 'theme/app_theme.dart';
 import 'l10n/app_strings.dart';
 import 'providers/settings_provider.dart';
@@ -33,44 +34,49 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
-        return Scaffold(
-          body: IndexedStack(
-            index: _currentIndex,
-            children: _screens,
-          ),
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildNavItem(
-                        0, Icons.grid_view_rounded, t(context, 'nav_board'), isDark),
-                    _buildNavItem(
-                        1, Icons.mosque_rounded, t(context, 'nav_prayer'), isDark),
-                    _buildNavItem(
-                        2, Icons.bar_chart_rounded, t(context, 'nav_stats'), isDark),
-                    _buildNavItem(
-                        3, Icons.settings_rounded, t(context, 'nav_settings'), isDark),
-                    _buildNavItem(
-                        4, Icons.apps_rounded, t(context, 'nav_more'), isDark),
+        return Stack(
+          children: [
+            Scaffold(
+              body: IndexedStack(
+                index: _currentIndex,
+                children: _screens,
+              ),
+              bottomNavigationBar: Container(
+                decoration: BoxDecoration(
+                  color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 10,
+                      offset: const Offset(0, -2),
+                    ),
                   ],
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildNavItem(
+                            0, Icons.grid_view_rounded, t(context, 'nav_board'), isDark),
+                        _buildNavItem(
+                            1, Icons.mosque_rounded, t(context, 'nav_prayer'), isDark),
+                        _buildNavItem(
+                            2, Icons.bar_chart_rounded, t(context, 'nav_stats'), isDark),
+                        _buildNavItem(
+                            3, Icons.settings_rounded, t(context, 'nav_settings'), isDark),
+                        _buildNavItem(
+                            4, Icons.apps_rounded, t(context, 'nav_more'), isDark),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            const ApkDownloadBanner(),
+          ],
         );
       },
     );

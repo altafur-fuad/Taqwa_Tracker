@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/settings_provider.dart';
@@ -106,30 +106,24 @@ class _AiChatScreenState extends State<AiChatScreen> {
       ],
     });
 
-    final client = HttpClient();
-    try {
-      final request = await client.postUrl(uri);
-      request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-      request.write(body);
-      final response = await request.close();
-      final responseBody = await response.transform(utf8.decoder).join();
+    final response = await http.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: body,
+    );
 
-      if (response.statusCode == 200) {
-        final json = jsonDecode(responseBody) as Map<String, dynamic>;
-        final candidates = json['candidates'] as List<dynamic>?;
-        if (candidates != null && candidates.isNotEmpty) {
-          final parts =
-              candidates[0]['content']['parts'] as List<dynamic>?;
-          if (parts != null && parts.isNotEmpty) {
-            return parts[0]['text'] as String? ?? 'No response generated.';
-          }
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      final candidates = json['candidates'] as List<dynamic>?;
+      if (candidates != null && candidates.isNotEmpty) {
+        final parts = candidates[0]['content']['parts'] as List<dynamic>?;
+        if (parts != null && parts.isNotEmpty) {
+          return parts[0]['text'] as String? ?? 'No response generated.';
         }
-        return 'No response generated.';
-      } else {
-        return 'API Error (${response.statusCode}). Check your API key.';
       }
-    } finally {
-      client.close();
+      return 'No response generated.';
+    } else {
+      return 'API Error (${response.statusCode}). Check your API key.';
     }
   }
 

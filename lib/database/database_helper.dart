@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'db_helper_stub.dart'
+    if (dart.library.js_interop) 'db_helper_web.dart'
+    if (dart.library.html) 'db_helper_web.dart';
 import '../models/habit.dart';
 import '../models/completion.dart';
 import '../models/daily_note.dart';
@@ -18,6 +22,14 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDB(String filePath) async {
+    if (kIsWeb) {
+      await initWebDatabase();
+      return await openDatabase(
+        filePath,
+        version: 1,
+        onCreate: _createDB,
+      );
+    }
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
 

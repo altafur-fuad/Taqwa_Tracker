@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
@@ -66,22 +67,22 @@ class PrayerTimeService {
         ),
       );
 
-      // Reverse geocode to get city name
-      String city = 'Unknown';
-      try {
-        final placemarks = await placemarkFromCoordinates(
-          position.latitude,
-          position.longitude,
-        );
-        if (placemarks.isNotEmpty) {
-          final place = placemarks.first;
-          city = place.locality ??
-              place.subAdministrativeArea ??
-              place.administrativeArea ??
-              'Unknown';
-        }
-      } catch (_) {
-        city = '${position.latitude.toStringAsFixed(2)}, ${position.longitude.toStringAsFixed(2)}';
+      // Reverse geocode to get city name (Skip placemarkFromCoordinates on Web)
+      String city = '${position.latitude.toStringAsFixed(2)}, ${position.longitude.toStringAsFixed(2)}';
+      if (!kIsWeb) {
+        try {
+          final placemarks = await placemarkFromCoordinates(
+            position.latitude,
+            position.longitude,
+          );
+          if (placemarks.isNotEmpty) {
+            final place = placemarks.first;
+            city = place.locality ??
+                place.subAdministrativeArea ??
+                place.administrativeArea ??
+                city;
+          }
+        } catch (_) {}
       }
 
       // Save location
